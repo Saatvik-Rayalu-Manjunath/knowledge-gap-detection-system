@@ -441,3 +441,5 @@ MIT License - see LICENSE file for details.
 
 **Knowledge Gap Radar** - Transforming support insights into actionable knowledge, one ticket at a time. 🎯
 
+#   k n o w l e d g e - g a p - d e t e c t i o n - s y s t e m  
+ 
