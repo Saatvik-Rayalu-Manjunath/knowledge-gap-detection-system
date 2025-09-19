@@ -1,0 +1,41 @@
+# Core FastAPI and server
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+pydantic==2.7.4
+pydantic-settings==2.3.3
+
+# Vector database and embeddings
+qdrant-client==1.9.1
+sentence-transformers==2.6.1
+transformers>=4.41.0
+
+# HTTP client and utilities
+httpx==0.27.0
+aiohttp==3.9.1
+tenacity==8.3.0
+ujson==5.10.0
+python-dotenv==1.0.1
+python-multipart==0.0.9
+
+# Document processing
+pypdf==4.2.0
+
+# ML and data processing
+scikit-learn>=1.3.0
+numpy>=1.24.0
+pandas>=2.0.0
+hdbscan>=0.8.29
+
+# Additional utilities
+python-dateutil>=2.8.2
+pytz>=2023.3
+
+# Report generation
+reportlab>=4.0.0
+
+# WebSocket support
+websockets>=11.0.0
+
+
+# Additional ML libraries
+torch>=2.0.0

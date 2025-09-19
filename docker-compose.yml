@@ -1,0 +1,47 @@
+name: livingkb-runpod
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    ports: ["6333:6333"]
+    volumes: [ "qdrant_storage:/qdrant/storage" ]
+
+  api:
+    build: ./backend
+    env_file: [ .env ]
+    environment: 
+      - "HOST=${HOST:-0.0.0.0}"
+      - "PORT=${PORT:-8000}"
+      - "TRANSFORMERS_CACHE=/tmp/models"
+      - "HF_HOME=/tmp/models"
+    restart: unless-stopped
+    ports: ["8000:8000"]
+    depends_on:
+      qdrant:
+        condition: service_started
+    volumes:
+      - ./models:/models:ro
+      - ./data:/data:rw
+      - models_cache:/tmp/models:rw
+    command: uvicorn app.enhanced_api:app --host 0.0.0.0 --port 8000 --workers 2
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  frontend:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["8088:80"]
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+
+volumes:
+  qdrant_storage:
+  models_cache:

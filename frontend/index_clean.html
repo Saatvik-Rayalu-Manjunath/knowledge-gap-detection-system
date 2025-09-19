@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Knowledge Gap Detection System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#1877F2',
+            mint: '#00C6AE',
+            success: '#10B981',
+            warning: '#F59E0B',
+            error: '#EF4444'
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .glass { backdrop-filter: blur(10px); background: rgba(255,255,255,0.1); }
+  </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+  <!-- Header -->
+  <header class="gradient-bg text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-6">
+        <div class="flex items-center space-x-3">
+          <i data-lucide="brain-circuit" class="w-8 h-8"></i>
+          <h1 class="text-2xl font-bold">Knowledge Gap Detection System</h1>
+        </div>
+        <div class="flex items-center space-x-4">
+          <div class="glass px-3 py-1 rounded-full text-sm">3-Script Workflow</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Script Controls -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      
+      <!-- Script 1: Zendesk Sync -->
+      <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="download" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900">Script 1</h3>
+              <p class="text-sm text-gray-600">Zendesk Sync</p>
+            </div>
+          </div>
+          <span class="text-2xl font-bold text-blue-600">1</span>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">Sync all KB articles and tickets from Zendesk</p>
+        <button onclick="runScript1()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                id="script1Btn">
+          <span class="flex items-center justify-center space-x-2">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Run Sync</span>
+          </span>
+        </button>
+        <div id="script1Status" class="mt-3 text-sm text-gray-600"></div>
+      </div>
+
+      <!-- Script 2: Gap Detection -->
+      <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-amber-500">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="search" class="w-5 h-5 text-amber-600"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900">Script 2</h3>
+              <p class="text-sm text-gray-600">Gap Detection</p>
+            </div>
+          </div>
+          <span class="text-2xl font-bold text-amber-600">2</span>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">Find tickets with knowledge gaps using similarity threshold</p>
+        <div class="mb-3">
+          <label class="block text-xs text-gray-600 mb-1">Threshold:</label>
+          <input type="range" id="thresholdSlider" min="0.1" max="1.0" step="0.05" value="0.75" 
+                 class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+          <div class="flex justify-between text-xs text-gray-500">
+            <span>0.1</span>
+            <span id="thresholdValue">0.75</span>
+            <span>1.0</span>
+          </div>
+        </div>
+        <button onclick="runScript2()" 
+                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                id="script2Btn">
+          <span class="flex items-center justify-center space-x-2">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Run Detection</span>
+          </span>
+        </button>
+        <div id="script2Status" class="mt-3 text-sm text-gray-600"></div>
+      </div>
+
+      <!-- Script 3: LLM Generation -->
+      <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="brain" class="w-5 h-5 text-green-600"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-gray-900">Script 3</h3>
+              <p class="text-sm text-gray-600">LLM Generation</p>
+            </div>
+          </div>
+          <span class="text-2xl font-bold text-green-600">3</span>
+        </div>
+        <p class="text-sm text-gray-600 mb-4">Generate KB articles using LLM for gap tickets</p>
+        <button onclick="runScript3()" 
+                class="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+                id="script3Btn">
+          <span class="flex items-center justify-center space-x-2">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Run Generation</span>
+          </span>
+        </button>
+        <div id="script3Status" class="mt-3 text-sm text-gray-600"></div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button onclick="runGapAnalysis()" 
+                class="flex items-center justify-center space-x-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium py-3 px-6 rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all"
+                id="gapAnalysisBtn">
+          <i data-lucide="zap" class="w-5 h-5"></i>
+          <span>Run Complete Gap Analysis (Script 2 + 3)</span>
+        </button>
+        <button onclick="refreshData()" 
+                class="flex items-center justify-center space-x-3 bg-gray-600 text-white font-medium py-3 px-6 rounded-lg hover:bg-gray-700 transition-colors">
+          <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+          <span>Refresh Dashboard</span>
+        </button>
+      </div>
+      <div id="quickActionStatus" class="mt-4 text-sm text-gray-600"></div>
+    </div>
+
+    <!-- Results Dashboard -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      
+      <!-- Latest Gap Analysis -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Latest Gap Analysis</h2>
+        <div id="gapAnalysisResults">
+          <p class="text-gray-500">No gap analysis data available yet. Run Script 2 to generate analysis.</p>
+        </div>
+      </div>
+
+      <!-- Generated Articles -->
+      <div class="bg-white rounded-xl shadow-lg p-6">
+        <h2 class="text-xl font-semibold text-gray-900 mb-4">Generated Articles</h2>
+        <div id="generatedArticles">
+          <p class="text-gray-500">No articles generated yet. Run Script 3 to generate KB articles.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Uncovered Topics -->
+    <div class="mt-6 bg-white rounded-xl shadow-lg p-6">
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">Top Uncovered Topics</h2>
+      <div id="topTopics">
+        <p class="text-gray-500">No topic data available yet.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Loading Modal -->
+  <div id="loadingModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+      <div class="text-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-brand mx-auto mb-4"></div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2" id="loadingTitle">Processing...</h3>
+        <p class="text-gray-600" id="loadingMessage">Please wait while the operation completes.</p>
+        <div class="mt-4 bg-gray-200 rounded-full h-2">
+          <div id="loadingProgress" class="bg-brand h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Global variables
+    let currentOperationId = null;
+
+    // Threshold slider
+    document.getElementById('thresholdSlider').addEventListener('input', function(e) {
+      document.getElementById('thresholdValue').textContent = e.target.value;
+    });
+
+    // Script functions
+    async function runScript1() {
+      try {
+        const btn = document.getElementById('script1Btn');
+        const status = document.getElementById('script1Status');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="flex items-center justify-center space-x-2"><div class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div><span>Running...</span></span>';
+        status.textContent = 'Starting Zendesk sync...';
+
+        const response = await fetch('/api/scripts/1-sync', { method: 'POST' });
+        const result = await response.json();
+
+        if (result.status === 'started') {
+          currentOperationId = result.operation_id;
+          pollOperationStatus(result.operation_id, 'script1Status');
+        } else {
+          throw new Error(result.message || 'Failed to start Script 1');
+        }
+      } catch (error) {
+        console.error('Script 1 error:', error);
+        document.getElementById('script1Status').innerHTML = `<span class="text-red-600">Error: ${error.message}</span>`;
+        resetButton('script1Btn', 'Run Sync');
+      }
+    }
+
+    async function runScript2() {
+      try {
+        const threshold = document.getElementById('thresholdSlider').value;
+        const btn = document.getElementById('script2Btn');
+        const status = document.getElementById('script2Status');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="flex items-center justify-center space-x-2"><div class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div><span>Running...</span></span>';
+        status.textContent = `Starting gap detection (threshold: ${threshold})...`;
+
+        const response = await fetch(`/api/scripts/2-gap-detection?threshold=${threshold}`, { method: 'POST' });
+        const result = await response.json();
+
+        if (result.status === 'started') {
+          currentOperationId = result.operation_id;
+          pollOperationStatus(result.operation_id, 'script2Status');
+        } else {
+          throw new Error(result.message || 'Failed to start Script 2');
+        }
+      } catch (error) {
+        console.error('Script 2 error:', error);
+        document.getElementById('script2Status').innerHTML = `<span class="text-red-600">Error: ${error.message}</span>`;
+        resetButton('script2Btn', 'Run Detection');
+      }
+    }
+
+    async function runScript3() {
+      try {
+        const btn = document.getElementById('script3Btn');
+        const status = document.getElementById('script3Status');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="flex items-center justify-center space-x-2"><div class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div><span>Running...</span></span>';
+        status.textContent = 'Starting LLM generation...';
+
+        const response = await fetch('/api/scripts/3-llm-generation', { method: 'POST' });
+        const result = await response.json();
+
+        if (result.status === 'started') {
+          currentOperationId = result.operation_id;
+          pollOperationStatus(result.operation_id, 'script3Status');
+        } else {
+          throw new Error(result.message || 'Failed to start Script 3');
+        }
+      } catch (error) {
+        console.error('Script 3 error:', error);
+        document.getElementById('script3Status').innerHTML = `<span class="text-red-600">Error: ${error.message}</span>`;
+        resetButton('script3Btn', 'Run Generation');
+      }
+    }
+
+    async function runGapAnalysis() {
+      try {
+        const threshold = document.getElementById('thresholdSlider').value;
+        const btn = document.getElementById('gapAnalysisBtn');
+        const status = document.getElementById('quickActionStatus');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<span class="flex items-center justify-center space-x-2"><div class="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div><span>Running...</span></span>';
+        status.textContent = `Starting complete gap analysis workflow (threshold: ${threshold})...`;
+
+        const response = await fetch(`/api/scripts/run-gap-analysis?threshold=${threshold}`, { method: 'POST' });
+        const result = await response.json();
+
+        if (result.status === 'started') {
+          currentOperationId = result.operation_id;
+          pollOperationStatus(result.operation_id, 'quickActionStatus');
+        } else {
+          throw new Error(result.message || 'Failed to start gap analysis');
+        }
+      } catch (error) {
+        console.error('Gap analysis error:', error);
+        document.getElementById('quickActionStatus').innerHTML = `<span class="text-red-600">Error: ${error.message}</span>`;
+        resetButton('gapAnalysisBtn', 'Run Complete Gap Analysis (Script 2 + 3)');
+      }
+    }
+
+    async function pollOperationStatus(operationId, statusElementId) {
+      const maxAttempts = 300; // 5 minutes max
+      let attempts = 0;
+
+      const poll = async () => {
+        try {
+          attempts++;
+          const response = await fetch(`/api/operations/${operationId}/status`);
+          const status = await response.json();
+
+          const statusElement = document.getElementById(statusElementId);
+          statusElement.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span>${status.current_step}</span>
+              <span class="text-xs">${Math.round(status.progress_percentage)}%</span>
+            </div>
+          `;
+
+          if (status.status === 'completed') {
+            statusElement.innerHTML = `<span class="text-green-600">✓ ${status.current_step}</span>`;
+            resetAllButtons();
+            refreshData();
+            return;
+          } else if (status.status === 'failed') {
+            statusElement.innerHTML = `<span class="text-red-600">✗ ${status.current_step}</span>`;
+            resetAllButtons();
+            return;
+          } else if (attempts >= maxAttempts) {
+            statusElement.innerHTML = `<span class="text-red-600">✗ Operation timed out</span>`;
+            resetAllButtons();
+            return;
+          }
+
+          // Continue polling
+          setTimeout(poll, 1000);
+        } catch (error) {
+          console.error('Polling error:', error);
+          document.getElementById(statusElementId).innerHTML = `<span class="text-red-600">✗ Status check failed</span>`;
+          resetAllButtons();
+        }
+      };
+
+      poll();
+    }
+
+    function resetButton(buttonId, originalText) {
+      const btn = document.getElementById(buttonId);
+      btn.disabled = false;
+      btn.innerHTML = `<span class="flex items-center justify-center space-x-2"><i data-lucide="play" class="w-4 h-4"></i><span>${originalText}</span></span>`;
+      lucide.createIcons();
+    }
+
+    function resetAllButtons() {
+      resetButton('script1Btn', 'Run Sync');
+      resetButton('script2Btn', 'Run Detection');
+      resetButton('script3Btn', 'Run Generation');
+      resetButton('gapAnalysisBtn', 'Run Complete Gap Analysis (Script 2 + 3)');
+    }
+
+    async function refreshData() {
+      try {
+        // Refresh gap analysis
+        const gapResponse = await fetch('/api/gap-analysis/latest');
+        const gapData = await gapResponse.json();
+        
+        const gapResults = document.getElementById('gapAnalysisResults');
+        if (gapData.status === 'success') {
+          gapResults.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-medium">Total Tickets:</span>
+                <span class="text-xl font-bold text-blue-600">${gapData.total_tickets}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-medium">Categories:</span>
+                <span class="text-xl font-bold text-amber-600">${gapData.total_categories}</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-medium">Gap Score:</span>
+                <span class="text-xl font-bold text-green-600">${(gapData.gap_score * 100).toFixed(1)}%</span>
+              </div>
+            </div>
+          `;
+        } else {
+          gapResults.innerHTML = '<p class="text-gray-500">No gap analysis data available yet.</p>';
+        }
+
+        // Refresh articles
+        const articlesResponse = await fetch('/api/gap-analysis/articles?limit=10');
+        const articlesData = await articlesResponse.json();
+        
+        const articlesDiv = document.getElementById('generatedArticles');
+        if (articlesData.status === 'success' && articlesData.articles.length > 0) {
+          articlesDiv.innerHTML = `
+            <div class="space-y-2">
+              <p class="text-sm font-medium mb-3">Latest ${articlesData.articles.length} articles:</p>
+              ${articlesData.articles.slice(0, 5).map(article => `
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <h4 class="font-medium text-sm">${article.title}</h4>
+                  <p class="text-xs text-gray-600">${article.category} • Confidence: ${(article.confidence_score * 100).toFixed(1)}%</p>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          articlesDiv.innerHTML = '<p class="text-gray-500">No articles generated yet.</p>';
+        }
+
+        // Refresh top topics
+        const topicsResponse = await fetch('/api/analytics/top-uncovered-topics');
+        const topicsData = await topicsResponse.json();
+        
+        const topicsDiv = document.getElementById('topTopics');
+        if (topicsData.status === 'success' && topicsData.topics.length > 0) {
+          topicsDiv.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${topicsData.topics.map((topic, index) => `
+                <div class="text-center p-4 bg-gray-50 rounded-lg">
+                  <div class="text-2xl font-bold text-brand mb-1">${topic.count}</div>
+                  <div class="text-sm font-medium capitalize">${topic.category.replace('_', ' ')}</div>
+                  <div class="text-xs text-gray-600">${topic.percentage}% of articles</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          topicsDiv.innerHTML = '<p class="text-gray-500">No topic data available yet.</p>';
+        }
+
+      } catch (error) {
+        console.error('Refresh error:', error);
+      }
+    }
+
+    // Initialize dashboard
+    document.addEventListener('DOMContentLoaded', function() {
+      refreshData();
+    });
+  </script>
+</body>
+</html>
+

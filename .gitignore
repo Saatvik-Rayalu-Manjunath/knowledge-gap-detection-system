@@ -1,0 +1,104 @@
+# Environment Variables
+.env
+.env.local
+.env.backup
+env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyTest
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# Logs
+*.log
+logs/
+/logs
+
+# Data directories (keep structure but ignore content)
+data/reports/*
+!data/reports/.gitkeep
+data/drafts/*
+!data/drafts/.gitkeep
+
+# Model cache (large files)
+models/**/*.bin
+models/**/*.safetensors
+models/**/*.onnx
+models/**/.cache/
+models/**/download/
+
+# Keep model structure but ignore large files
+!models/**/config.json
+!models/**/README.md
+!models/**/tokenizer.json
+!models/**/vocab.txt
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+
+# Production secrets (never commit)
+.env.production
+secrets/

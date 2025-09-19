@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Data Dashboard - LivingKB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+  <style>
+    .focus-ring:focus { @apply ring-2 ring-blue-500 ring-offset-2 outline-none; }
+    .brand { @apply bg-blue-600; }
+    .brand-hover { @apply bg-blue-700; }
+    .card { @apply bg-white rounded-lg shadow-sm border border-gray-200; }
+    .loading-spinner {
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #3498db;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+            <i data-lucide="database" class="w-4 h-4 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-semibold">Backend Data Dashboard</h1>
+            <p class="text-sm text-gray-500">Real-time backend data visualization</p>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+          <button id="refreshDataBtn" class="flex items-center gap-2 px-4 py-2 bg-brand hover:bg-brand-hover text-white rounded-lg transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            Refresh Data
+          </button>
+          <a href="/" class="flex items-center gap-2 px-4 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            Main Dashboard
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="text-center py-8">
+      <div class="loading-spinner mx-auto mb-4"></div>
+      <p class="text-gray-600">Loading backend data...</p>
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="hidden bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-circle" class="w-5 h-5 text-red-500"></i>
+        <h3 class="font-medium text-red-800">Error Loading Data</h3>
+      </div>
+      <p id="errorText" class="text-red-700 mt-2"></p>
+    </div>
+
+    <!-- Dashboard Grid -->
+    <div id="dashboardGrid" class="hidden space-y-8">
+      
+      <!-- Summary Stats -->
+      <section class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="card p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="file-text" class="w-5 h-5 text-blue-600"></i>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Total Drafts</p>
+              <p id="totalDrafts" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-yellow-600"></i>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Tickets Needing Drafts</p>
+              <p id="ticketsNeedingDrafts" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="search" class="w-5 h-5 text-green-600"></i>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Gap Analysis Reports</p>
+              <p id="gapReports" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+              <i data-lucide="database" class="w-5 h-5 text-purple-600"></i>
+            </div>
+            <div>
+              <p class="text-sm text-gray-600">Database Collections</p>
+              <p id="totalCollections" class="text-2xl font-bold">-</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drafts Section -->
+      <section class="card">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-semibold flex items-center gap-2">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                Knowledge Base Drafts
+              </h2>
+              <p class="text-gray-600 mt-1">All drafts stored in the database</p>
+            </div>
+            <button id="refreshDraftsBtn" class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6">
+          <div id="draftsContent" class="min-h-[200px]">
+            <div class="text-center py-8 text-gray-500">Loading drafts...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tickets Needing Drafts Section -->
+      <section class="card">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-semibold flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                Tickets Needing Drafts
+              </h2>
+              <p class="text-gray-600 mt-1">Tickets identified as needing KB articles</p>
+            </div>
+            <button id="refreshTicketsBtn" class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6">
+          <div id="ticketsContent" class="min-h-[200px]">
+            <div class="text-center py-8 text-gray-500">Loading tickets...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Gap Analysis Section -->
+      <section class="card">
+        <div class="p-6 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl font-semibold flex items-center gap-2">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                Knowledge Gap Analysis
+              </h2>
+              <p class="text-gray-600 mt-1">Latest gap analysis results</p>
+            </div>
+            <button id="refreshGapsBtn" class="px-3 py-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+        
+        <div class="p-6">
+          <div id="gapsContent" class="min-h-[200px]">
+            <div class="text-center py-8 text-gray-500">Loading gap analysis...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Raw API Data Section -->
+      <section class="card">
+        <div class="p-6 border-b border-gray-200">
+          <h2 class="text-xl font-semibold flex items-center gap-2">
+            <i data-lucide="code" class="w-5 h-5"></i>
+            Raw API Responses
+          </h2>
+          <p class="text-gray-600 mt-1">JSON data from backend endpoints</p>
+        </div>
+        
+        <div class="p-6 space-y-4">
+          <details class="border border-gray-200 rounded-lg">
+            <summary class="px-4 py-3 bg-gray-50 cursor-pointer font-medium">Drafts API Response</summary>
+            <pre id="rawDraftsData" class="p-4 bg-gray-900 text-green-400 text-sm overflow-x-auto"></pre>
+          </details>
+          
+          <details class="border border-gray-200 rounded-lg">
+            <summary class="px-4 py-3 bg-gray-50 cursor-pointer font-medium">Tickets API Response</summary>
+            <pre id="rawTicketsData" class="p-4 bg-gray-900 text-green-400 text-sm overflow-x-auto"></pre>
+          </details>
+          
+          <details class="border border-gray-200 rounded-lg">
+            <summary class="px-4 py-3 bg-gray-50 cursor-pointer font-medium">Gap Analysis API Response</summary>
+            <pre id="rawGapsData" class="p-4 bg-gray-900 text-green-400 text-sm overflow-x-auto"></pre>
+          </details>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+  (function(){
+    const API_BASE = "/api";
+    
+    // Utility functions
+    const $ = selector => document.querySelector(selector);
+    const show = (selector, visible = true) => $(selector).classList[visible ? 'remove' : 'add']('hidden');
+    const setText = (selector, text) => $(selector).textContent = text;
+    
+    // API Helper
+    async function fetchAPI(endpoint) {
+      try {
+        const response = await fetch(`${API_BASE}${endpoint}`);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(`API Error for ${endpoint}:`, error);
+        throw error;
+      }
+    }
+
+    // Load all data
+    async function loadAllData() {
+      try {
+        show('#loadingSpinner', true);
+        show('#errorMessage', false);
+        show('#dashboardGrid', false);
+
+        const [draftsData, ticketsData, gapsData, systemStatus] = await Promise.allSettled([
+          fetchAPI('/api/drafts'),
+          fetchAPI('/api/analysis/drafts-needed'),
+          fetchAPI('/api/gap-analysis/latest'),
+          fetchAPI('/api/sync/status')
+        ]);
+
+        // Update summary stats
+        updateSummaryStats(draftsData, ticketsData, gapsData, systemStatus);
+        
+        // Update sections
+        updateDraftsSection(draftsData);
+        updateTicketsSection(ticketsData);
+        updateGapsSection(gapsData);
+        
+        // Update raw data
+        updateRawData(draftsData, ticketsData, gapsData);
+
+        show('#loadingSpinner', false);
+        show('#dashboardGrid', true);
+
+      } catch (error) {
+        console.error('Failed to load data:', error);
+        showError(error.message);
+        show('#loadingSpinner', false);
+      }
+    }
+
+    function updateSummaryStats(draftsData, ticketsData, gapsData, systemStatus) {
+      // Total drafts
+      if (draftsData.status === 'fulfilled' && draftsData.value.drafts) {
+        setText('#totalDrafts', draftsData.value.total || draftsData.value.drafts.length);
+      } else {
+        setText('#totalDrafts', '0');
+      }
+
+      // Tickets needing drafts  
+      if (ticketsData.status === 'fulfilled' && ticketsData.value.tickets_needing_drafts) {
+        setText('#ticketsNeedingDrafts', ticketsData.value.total_count || ticketsData.value.tickets_needing_drafts.length);
+      } else {
+        setText('#ticketsNeedingDrafts', '0');
+      }
+
+      // Gap reports
+      if (gapsData.status === 'fulfilled' && gapsData.value.categories) {
+        setText('#gapReports', gapsData.value.categories.length);
+      } else {
+        setText('#gapReports', '0');
+      }
+
+      // Collections
+      if (systemStatus.status === 'fulfilled' && systemStatus.value.collection_stats) {
+        setText('#totalCollections', Object.keys(systemStatus.value.collection_stats).length);
+      } else {
+        setText('#totalCollections', '-');
+      }
+    }
+
+    function updateDraftsSection(draftsData) {
+      const content = $('#draftsContent');
+      
+      if (draftsData.status === 'rejected') {
+        content.innerHTML = `
+          <div class="text-center py-8 text-red-500">
+            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>Failed to load drafts: ${draftsData.reason}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const drafts = draftsData.value.drafts || [];
+      
+      if (drafts.length === 0) {
+        content.innerHTML = `
+          <div class="text-center py-8 text-gray-500">
+            <i data-lucide="file-text" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>No drafts found</p>
+          </div>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="grid gap-4">
+          ${drafts.map((draft, index) => `
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-medium text-gray-900">${draft.title || 'Untitled'}</h3>
+                  <div class="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="tag" class="w-3 h-3"></i>
+                      ${draft.category || 'No category'}
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="user" class="w-3 h-3"></i>
+                      ${draft.created_by || 'Unknown'}
+                    </span>
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="calendar" class="w-3 h-3"></i>
+                      ${draft.created_at ? new Date(draft.created_at * 1000).toLocaleDateString() : 'Unknown'}
+                    </span>
+                  </div>
+                </div>
+                <span class="px-2 py-1 text-xs rounded-full ${
+                  draft.status === 'approved' ? 'bg-green-100 text-green-800' :
+                  draft.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                  draft.status === 'draft' ? 'bg-blue-100 text-blue-800' :
+                  'bg-gray-100 text-gray-800'
+                }">
+                  ${draft.status || 'draft'}
+                </span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateTicketsSection(ticketsData) {
+      const content = $('#ticketsContent');
+      
+      if (ticketsData.status === 'rejected') {
+        content.innerHTML = `
+          <div class="text-center py-8 text-red-500">
+            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>Failed to load tickets: ${ticketsData.reason}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tickets = ticketsData.value.tickets_needing_drafts || [];
+      
+      if (tickets.length === 0) {
+        content.innerHTML = `
+          <div class="text-center py-8 text-gray-500">
+            <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>No tickets need drafts</p>
+          </div>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="grid gap-4">
+          ${tickets.slice(0, 10).map((ticket, index) => `
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-medium text-gray-900">Ticket #${ticket.ticket_id}</h3>
+                  <p class="text-gray-600 mt-1">${ticket.subject}</p>
+                  <div class="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                    <span class="flex items-center gap-1">
+                      <i data-lucide="target" class="w-3 h-3"></i>
+                      Similarity: ${(ticket.similarity_score || 0).toFixed(2)}
+                    </span>
+                    ${ticket.category ? `
+                      <span class="flex items-center gap-1">
+                        <i data-lucide="tag" class="w-3 h-3"></i>
+                        ${ticket.category}
+                      </span>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+          ${tickets.length > 10 ? `
+            <div class="text-center py-4 text-gray-500">
+              <p>... and ${tickets.length - 10} more tickets</p>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function updateGapsSection(gapsData) {
+      const content = $('#gapsContent');
+      
+      if (gapsData.status === 'rejected') {
+        content.innerHTML = `
+          <div class="text-center py-8 text-red-500">
+            <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>Failed to load gap analysis: ${gapsData.reason}</p>
+          </div>
+        `;
+        return;
+      }
+
+      const gapResult = gapsData.value;
+      
+      if (gapResult.status === 'no_analysis_found') {
+        content.innerHTML = `
+          <div class="text-center py-8 text-gray-500">
+            <i data-lucide="search" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>No gap analysis available</p>
+            <p class="text-sm mt-2">Run gap detection to analyze knowledge gaps</p>
+          </div>
+        `;
+        return;
+      }
+
+      const categories = gapResult.categories || [];
+      
+      if (categories.length === 0) {
+        content.innerHTML = `
+          <div class="text-center py-8 text-gray-500">
+            <i data-lucide="check-circle" class="w-8 h-8 mx-auto mb-2"></i>
+            <p>No knowledge gaps detected</p>
+          </div>
+        `;
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="grid gap-4">
+          <div class="mb-4 p-4 bg-blue-50 rounded-lg">
+            <h3 class="font-medium text-blue-900">Analysis Summary</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-3 text-sm">
+              <div>
+                <span class="text-blue-700">Total Tickets:</span>
+                <span class="font-medium ml-1">${gapResult.total_tickets || 0}</span>
+              </div>
+              <div>
+                <span class="text-blue-700">Categories:</span>
+                <span class="font-medium ml-1">${gapResult.total_categories || 0}</span>
+              </div>
+              <div>
+                <span class="text-blue-700">Gap Score:</span>
+                <span class="font-medium ml-1">${(gapResult.gap_score || 0).toFixed(2)}</span>
+              </div>
+              <div>
+                <span class="text-blue-700">Analysis Date:</span>
+                <span class="font-medium ml-1">${gapResult.analysis_date ? new Date(gapResult.analysis_date * 1000).toLocaleDateString() : 'Unknown'}</span>
+              </div>
+            </div>
+          </div>
+          
+          ${categories.map((category, index) => `
+            <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition">
+              <div class="flex items-start justify-between">
+                <div class="flex-1">
+                  <h3 class="font-medium text-gray-900">${category.category || 'Unknown Category'}</h3>
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-2 text-sm text-gray-600">
+                    <span>Tickets: ${category.ticket_count || 0}</span>
+                    <span>Gap Score: ${(category.gap_score || 0).toFixed(2)}</span>
+                    <span>Avg Score: ${(category.avg_similarity_score || 0).toFixed(2)}</span>
+                    <span>Priority: ${category.priority || 'Medium'}</span>
+                  </div>
+                  ${category.sample_tickets && category.sample_tickets.length > 0 ? `
+                    <div class="mt-2">
+                      <p class="text-xs text-gray-500 mb-1">Sample tickets:</p>
+                      <div class="text-xs text-gray-600">
+                        ${category.sample_tickets.slice(0, 3).map(ticket => 
+                          `#${ticket.ticket_id}: ${ticket.subject.substring(0, 50)}...`
+                        ).join(' • ')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function updateRawData(draftsData, ticketsData, gapsData) {
+      $('#rawDraftsData').textContent = JSON.stringify(
+        draftsData.status === 'fulfilled' ? draftsData.value : { error: draftsData.reason }, 
+        null, 2
+      );
+      
+      $('#rawTicketsData').textContent = JSON.stringify(
+        ticketsData.status === 'fulfilled' ? ticketsData.value : { error: ticketsData.reason }, 
+        null, 2
+      );
+      
+      $('#rawGapsData').textContent = JSON.stringify(
+        gapsData.status === 'fulfilled' ? gapsData.value : { error: gapsData.reason }, 
+        null, 2
+      );
+    }
+
+    function showError(message) {
+      $('#errorText').textContent = message;
+      show('#errorMessage', true);
+    }
+
+    // Event listeners
+    $('#refreshDataBtn').addEventListener('click', loadAllData);
+    $('#refreshDraftsBtn').addEventListener('click', () => {
+      $('#draftsContent').innerHTML = '<div class="text-center py-8 text-gray-500">Refreshing...</div>';
+      loadAllData();
+    });
+    $('#refreshTicketsBtn').addEventListener('click', () => {
+      $('#ticketsContent').innerHTML = '<div class="text-center py-8 text-gray-500">Refreshing...</div>';
+      loadAllData();
+    });
+    $('#refreshGapsBtn').addEventListener('click', () => {
+      $('#gapsContent').innerHTML = '<div class="text-center py-8 text-gray-500">Refreshing...</div>';
+      loadAllData();
+    });
+
+    // Initialize icons
+    lucide.createIcons();
+    
+    // Load data on page load
+    loadAllData();
+    
+    // Auto refresh every 30 seconds
+    setInterval(loadAllData, 30000);
+    
+  })();
+  </script>
+</body>
+</html>
+
